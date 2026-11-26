@@ -54,6 +54,10 @@ button:hover { filter: brightness(1.08); }
 button:active { transform: translateY(1px); }
 button.ghost { background: transparent; color: var(--text); border-color: var(--line); }
 button.ghost:hover { background: var(--bg); filter: none; }
+/* a hidden, zero-height "Copied" sets the width, so the buttons beside it do
+   not move when the label flips after a copy */
+#copy { display: inline-grid; }
+#copy::before { content: 'Copied'; height: 0; visibility: hidden; }
 /* the image scrolls inside main, so the toolbar stays put and wide shots
    stay reachable - plain `center` would cut off their left edge */
 main {

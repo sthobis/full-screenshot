@@ -19,16 +19,29 @@ const $ = (id) => document.getElementById(id);
     e.target.textContent = actual ? 'Fit width' : 'Actual size';
   };
 
-  $('copy').onclick = async (e) => {
-    const label = e.target.textContent;
+  let resetLabel;
+  const copy = async () => {
+    const button = $('copy');
+    clearTimeout(resetLabel);
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      e.target.textContent = 'Copied';
+      button.textContent = 'Copied';
+      resetLabel = setTimeout(() => (button.textContent = 'Copy'), 2000);
     } catch (err) {
-      e.target.textContent = 'Copy failed';
+      // Kept until the next click, a failed automatic copy is easy to miss.
+      console.error(err);
+      button.textContent = 'Copy failed';
     }
-    setTimeout(() => (e.target.textContent = label), 1500);
   };
+  $('copy').onclick = copy;
+
+  // A fresh capture goes straight to the clipboard. Chrome only lets a focused
+  // document write to it, so if the window lost focus while capturing, copy
+  // once it is back. A reloaded viewer gets the same shot without the flag.
+  if (shot.fresh) {
+    if (document.hasFocus()) copy();
+    else window.addEventListener('focus', copy, { once: true });
+  }
 
   $('download').onclick = () => {
     const a = document.createElement('a');

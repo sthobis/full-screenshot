@@ -1,7 +1,7 @@
 # Full Page Screenshot
 
-Chrome extension. Click the toolbar icon, get the whole page in a new tab with
-copy and download buttons.
+Chrome extension. Click the toolbar icon, get the whole page copied to the
+clipboard and opened in a new tab with copy and download buttons.
 
 ## Install
 
