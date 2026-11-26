@@ -8,13 +8,74 @@
     <span id="dims"></span>
   </div>
   <div class="actions">
+    <button id="edit" class="ghost" aria-pressed="false" title="Draw on the screenshot (E)" disabled>
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h8"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <span>Edit</span>
+    </button>
     <button id="zoom" class="ghost">Actual size</button>
-    <button id="copy" class="ghost">Copy</button>
-    <button id="download">Download</button>
+    <button id="copy" class="ghost" title="Copy (⌘C)">Copy</button>
+    <button id="download" title="Download (⌘S)">Download</button>
   </div>
 </header>
+<div id="toolbar" class="toolbar" role="toolbar" aria-label="Markup" hidden>
+  <div class="group">
+    <button data-tool="rect" title="Rectangle (R)"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="1.5"/></svg></button>
+    <button data-tool="ellipse" title="Ellipse (O)"><svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg></button>
+    <button data-tool="line" title="Line (L)"><svg class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5"/></svg></button>
+    <button data-tool="arrow" title="Arrow (A)"><svg class="icon" viewBox="0 0 24 24"><path d="M5 19 18 6"/><path d="M9.5 5.5H18.5V14.5"/></svg></button>
+    <button data-tool="pen" title="Pencil (P)"><svg class="icon" viewBox="0 0 24 24"><path d="M15.4 4.6a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="m13.5 6.5 3 3"/></svg></button>
+    <button data-tool="text" title="Text (T)"><svg class="icon" viewBox="0 0 24 24"><path d="M5 7.5V5h14v2.5"/><path d="M12 5v14"/><path d="M9 19h6"/></svg></button>
+    <button data-tool="step" title="Numbered marker (N)"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.5 9.5 12.5 8v8"/></svg></button>
+    <button data-tool="redact" title="Redact (B)"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path class="solid" d="M4 6a2 2 0 0 1 2-2h6v8H4zM12 12h8v6a2 2 0 0 1-2 2h-6z"/></svg></button>
+  </div>
+  <span class="sep"></span>
+  <button data-tool="crop" title="Crop (C)"><svg class="icon" viewBox="0 0 24 24"><path d="M7 3v13a1 1 0 0 0 1 1h13"/><path d="M17 21V8a1 1 0 0 0-1-1H3"/></svg></button>
+  <span class="sep"></span>
+  <div class="group" id="style-group">
+    <div class="group swatches" aria-label="Colour">
+      <button class="swatch" data-color="#ff3b30" title="Red" style="--swatch: #ff3b30"></button>
+      <button class="swatch" data-color="#ff9500" title="Orange" style="--swatch: #ff9500"></button>
+      <button class="swatch" data-color="#ffcc00" title="Yellow" style="--swatch: #ffcc00"></button>
+      <button class="swatch" data-color="#34c759" title="Green" style="--swatch: #34c759"></button>
+      <button class="swatch" data-color="#0a84ff" title="Blue" style="--swatch: #0a84ff"></button>
+      <button class="swatch" data-color="#af52de" title="Purple" style="--swatch: #af52de"></button>
+      <button class="swatch" data-color="#000000" title="Black" style="--swatch: #000000"></button>
+      <button class="swatch" data-color="#ffffff" title="White" style="--swatch: #ffffff"></button>
+      <label class="swatch custom" title="Other colour"><input id="custom-color" type="color" value="#ff3b30"></label>
+    </div>
+    <span class="sep"></span>
+    <div class="group" aria-label="Size">
+      <button data-size="0" title="Thin"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14" style="stroke-width: 1.5"/></svg></button>
+      <button data-size="1" title="Medium"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14" style="stroke-width: 3"/></svg></button>
+      <button data-size="2" title="Thick"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14" style="stroke-width: 5"/></svg></button>
+    </div>
+  </div>
+  <div class="group" id="crop-group" hidden>
+    <span id="crop-size" class="readout"></span>
+    <button id="crop-reset" class="label">Reset</button>
+    <button id="crop-cancel" class="label">Cancel</button>
+    <button id="crop-apply" class="label primary">Apply</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group">
+    <button id="undo" title="Undo (⌘Z)"><svg class="icon" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="redo" title="Redo (⇧⌘Z)"><svg class="icon" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button id="delete" title="Delete (⌫)"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="m6 7 1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg></button>
+  </div>
+</div>
 <main>
-  <img id="shot" alt="Full page screenshot" hidden>
+  <div id="stage" hidden>
+    <svg id="ink" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <defs><clipPath id="clip"><rect id="clip-rect"/></clipPath></defs>
+      <g clip-path="url(#clip)">
+        <image id="shot" preserveAspectRatio="none"/>
+        <g id="items"/>
+        <g id="shade"/>
+      </g>
+      <g id="ui"/>
+    </svg>
+    <textarea id="textbox" spellcheck="false" autocomplete="off" hidden></textarea>
+  </div>
   <p id="empty">Nothing captured yet - click the extension icon on a page.</p>
 </main>
-<script src="viewer.js"></script>
+<script type="module" src="viewer.js"></script>

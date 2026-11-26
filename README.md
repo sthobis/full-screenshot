@@ -1,7 +1,8 @@
 # Full Page Screenshot
 
 Chrome extension. Click the toolbar icon, get the whole page copied to the
-clipboard and opened in a new tab with copy and download buttons.
+clipboard and opened in a new tab where you can mark it up, then copy or
+download it.
 
 ## Install
 
@@ -42,6 +43,30 @@ The interesting part is overlays, which would otherwise repeat on every slice:
 
 Scrollbars, smooth scrolling and animations are switched off while capturing,
 and every change is reverted afterwards, including the original scroll offset.
+
+## Markup
+
+**Edit** (or `E`) opens a toolbar for marking up the shot before it goes to someone, or to a coding agent.
+Copy and Download always hand over the marked up image, cropped if a crop is set.
+
+| Tool | Key | |
+| --- | --- | --- |
+| Rectangle, ellipse | `R`, `O` | Shift for a square or circle |
+| Line, arrow | `L`, `A` | Shift keeps to 45 degree steps |
+| Pencil | `P` | |
+| Text | `T` | Enter to finish, Shift+Enter for a new line, double click to edit |
+| Numbered marker | `N` | Counts up, so a prompt can say "see 2" |
+| Redact | `B` | A solid block in the current colour |
+| Crop | `C` | Enter to apply, Esc to cancel |
+
+Shapes can be picked up and moved with any tool, and resized from their handles.
+Colour and size apply to the selected shape as well as to the next one.
+`⌘Z` / `⇧⌘Z` undo and redo, Backspace deletes, the arrow keys nudge, `⌘C` copies and `⌘S` downloads.
+
+Nothing is drawn into the screenshot until it is exported.
+The markup is a list of shapes in image pixels, drawn as SVG on screen and onto a canvas for export from the same paths and text layout, so the copy matches what is on screen.
+Sizes are in CSS pixels of the captured page, so a mark has the same weight next to the UI whatever the screen's pixel ratio was.
+A redaction is a solid block rather than a blur, since a blur or mosaic is still an average of what it hides.
 
 ## Known limits
 

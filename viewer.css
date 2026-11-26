@@ -5,6 +5,9 @@
   --text: #16181d;
   --muted: #6b7280;
   --accent: #4f46e5;
+  --accent-soft: rgb(79 70 229 / 0.1);
+  --hover: rgb(0 0 0 / 0.05);
+  --swatch-ring: rgb(0 0 0 / 0.14);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -14,9 +17,13 @@
     --text: #e8eaee;
     --muted: #969ba7;
     --accent: #6366f1;
+    --accent-soft: rgb(129 140 248 / 0.18);
+    --hover: rgb(255 255 255 / 0.06);
+    --swatch-ring: rgb(255 255 255 / 0.22);
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   height: 100vh;
@@ -30,19 +37,23 @@ header {
   flex: none;
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* the buttons drop below the title in a narrow window */
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 10px 16px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
-.meta { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.meta { display: flex; align-items: baseline; gap: 10px; min-width: 0; max-width: 100%; }
 .meta strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta span { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .actions { display: flex; gap: 8px; flex: none; }
 button {
   font: inherit;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 7px 14px;
   border-radius: 7px;
   border: 1px solid transparent;
@@ -52,12 +63,92 @@ button {
 }
 button:hover { filter: brightness(1.08); }
 button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: default; filter: none; transform: none; }
 button.ghost { background: transparent; color: var(--text); border-color: var(--line); }
-button.ghost:hover { background: var(--bg); filter: none; }
+button.ghost:hover:not(:disabled) { background: var(--bg); filter: none; }
+button.ghost[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+#edit { padding-left: 11px; }
 /* a hidden, zero-height "Copied" sets the width, so the buttons beside it do
    not move when the label flips after a copy */
-#copy { display: inline-grid; }
+#copy { display: inline-grid; gap: 0; }
 #copy::before { content: 'Copied'; height: 0; visibility: hidden; }
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon .solid { fill: currentColor; stroke: none; }
+#edit .icon { width: 16px; height: 16px; }
+
+/* Markup toolbar */
+.toolbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+.toolbar .group { display: flex; align-items: center; gap: 2px; }
+.toolbar .sep { width: 1px; height: 20px; margin: 0 8px; background: var(--line); }
+/* Too narrow for one row: a divider would be left hanging at the end of a
+   line, so the groups are told apart by spacing instead. */
+@media (max-width: 840px) {
+  .toolbar { gap: 4px 14px; }
+  .toolbar .sep { display: none; }
+}
+.toolbar button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  background: transparent;
+  color: var(--text);
+}
+.toolbar button:hover:not(:disabled) { background: var(--hover); filter: none; }
+.toolbar button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.toolbar button:focus-visible, .swatch:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toolbar button:focus:not(:focus-visible) { outline: none; }
+
+.swatches { gap: 4px; padding: 0 2px; }
+.toolbar .swatch, .swatch {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--swatch-ring);
+  cursor: pointer;
+}
+.toolbar .swatch:hover:not(:disabled) { background: var(--swatch); filter: brightness(1.06); }
+.toolbar .swatch[aria-pressed="true"], .swatch.custom[aria-pressed="true"] {
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--swatch-ring), 0 0 0 2px var(--panel), 0 0 0 3.5px var(--text);
+}
+.swatch.custom { background: var(--swatch, conic-gradient(#ff3b30, #ffcc00, #34c759, #0a84ff, #af52de, #ff3b30)); }
+.swatch.custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.toolbar .readout {
+  min-width: 96px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.toolbar button.label { width: auto; padding: 0 12px; font-weight: 500; }
+.toolbar button.label.primary { background: var(--accent); color: #fff; }
+.toolbar button.label.primary:hover { background: var(--accent); filter: brightness(1.08); }
+
 /* the image scrolls inside main, so the toolbar stays put and wide shots
    stay reachable - plain `center` would cut off their left edge */
 main {
@@ -68,13 +159,69 @@ main {
   align-items: flex-start; /* else the flex default stretches the shot to the pane height */
   justify-content: safe center;
 }
-img {
+/* Sized by the editor to the image (or crop) at the size it was on the page,
+   then shrunk to the pane unless showing actual size. The ring is a shadow rather than a
+   border so it adds nothing to the box and the image keeps its exact ratio. */
+#stage {
+  position: relative;
+  flex: none;
   max-width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
   border-radius: 6px;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
   background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgb(0 0 0 / 0.12);
 }
-img.actual { max-width: none; }
+#stage.actual { max-width: none; }
+#ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible; /* handles on the edge of the image stay whole */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ink.editing { pointer-events: auto; cursor: crosshair; touch-action: none; }
+#ink.editing[data-tool="text"] { cursor: text; }
+#items { pointer-events: none; }
+#ink .hit { cursor: move; }
+#ink .handle {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+}
+#ink .outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+#ink .shade { fill: rgb(0 0 0 / 0.5); pointer-events: none; }
+#ink .crop-frame { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+#ink .crop-frame.under { stroke: rgb(0 0 0 / 0.35); stroke-width: 3.5; }
+#ink .crop-body { fill: transparent; pointer-events: all; cursor: move; }
+
+/* Only supplies the caret and selection while typing - the text itself is
+   drawn by the SVG underneath, exactly as it will be exported. */
+#textbox {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  resize: none;
+  overflow: hidden;
+  /* End, Home and the like with nowhere left to go would scroll the page */
+  overscroll-behavior: contain;
+  white-space: pre;
+  z-index: 1;
+}
+#textbox::selection { background: rgb(10 132 255 / 0.3); }
 #empty { color: var(--muted); padding: 40px 0; }

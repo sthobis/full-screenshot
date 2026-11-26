@@ -201,7 +201,9 @@
       if (isLast) break;
     }
 
-    return { image: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height };
+    // ratio: image pixels per CSS pixel of the page, so markup can be sized
+    // relative to the UI in the shot.
+    return { image: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height, ratio: dpr * scale };
   } finally {
     for (const [el, rec] of seen) {
       // Written first even when it is about to go: Chrome leaves an empty
